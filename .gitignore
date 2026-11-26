@@ -1,0 +1,25 @@
+# Python virtual environments and bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Test and coverage output
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+
+# IDE and editor temporary files
+.idea/
+.vscode/*.log
+.vscode/*.tmp
+.vscode/*.swp
+*.swp
+*.swo
+*~
+.DS_Store
