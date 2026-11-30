@@ -98,6 +98,20 @@ def test_missing_device_raises_error(
     with pytest.raises(DeviceNotFoundError):
         service.update_status("missing", "offline")
 
+    with pytest.raises(DeviceNotFoundError):
+        service.delete_device("missing")
+
+
+def test_delete_device(
+    device_context: tuple[InMemoryDeviceRepository, DeviceService],
+) -> None:
+    repository, service = device_context
+    device = service.register(make_device())
+
+    service.delete_device(device.device_id)
+
+    assert repository.list_devices() == []
+
 
 def test_initial_offline_registration_does_not_create_alert(
     device_context: tuple[InMemoryDeviceRepository, DeviceService],

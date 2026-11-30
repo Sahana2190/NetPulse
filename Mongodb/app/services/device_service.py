@@ -43,3 +43,7 @@ class DeviceService:
         if current.status == "online" and updated.status == "offline":
             events.create_offline_alert(self._repository, device_id)
         return updated
+
+    def delete_device(self, device_id: str) -> None:
+        if self._repository.delete_device(device_id) is False:
+            raise DeviceNotFoundError(device_id)

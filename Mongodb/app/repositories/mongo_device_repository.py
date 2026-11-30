@@ -61,3 +61,7 @@ class MongoDeviceRepository:
             alert_from_document(document)
             for document in self._alerts.find({}, {"_id": False})
         ]
+
+    def delete_device(self, device_id: str) -> bool:
+        result = self._devices.delete_one({"device_id": device_id})
+        return result.deleted_count > 0

@@ -1,6 +1,6 @@
 from uuid import uuid4
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, Request, Response, status
 
 from app.models import (
     AlertResponse,
@@ -59,6 +59,20 @@ def get_device(device_id: str, request: Request) -> DeviceResponse:
         return _service(request).get(device_id)
     except DeviceNotFoundError as error:
         raise _not_found(error) from error
+
+
+@router.delete(
+    "/{device_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    responses={404: {"description": "Device not found."}},
+)
+def delete_device(device_id: str, request: Request) -> Response:
+    try:
+        _service(request).delete_device(device_id)
+    except DeviceNotFoundError as error:
+        raise _not_found(error) from error
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.patch(

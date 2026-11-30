@@ -38,6 +38,9 @@ class InMemoryDeviceRepository:
     def list_alerts(self) -> list[AlertResponse]:
         return [alert.model_copy(deep=True) for alert in self._alerts]
 
+    def delete_device(self, device_id: str) -> bool:
+        return self._devices.pop(device_id, None) is not None
+
     @staticmethod
     def _copy_device(device: DeviceResponse) -> DeviceResponse:
         return device.model_copy(deep=True)

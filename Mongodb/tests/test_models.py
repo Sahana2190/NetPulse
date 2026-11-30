@@ -21,6 +21,7 @@ def test_device_models_include_expected_fields_and_defaults() -> None:
         "device_type",
         "ip_address",
         "status",
+        "location",
     }
     assert StatusUpdate(status="offline").status == "offline"
 

@@ -95,6 +95,20 @@ def test_missing_device_raises_not_found(
     with pytest.raises(DeviceNotFoundError):
         service.get("missing")
 
+    with pytest.raises(DeviceNotFoundError):
+        service.delete_device("missing")
+
+
+def test_delete_device(
+    service_context: tuple[InMemoryDeviceRepository, DeviceService],
+) -> None:
+    repository, service = service_context
+    device = service.register(make_device())
+
+    service.delete_device(device.device_id)
+
+    assert repository.list_devices() == []
+
 
 def test_invalid_ip_address_is_rejected() -> None:
     with pytest.raises(ValueError, match="valid IPv4"):

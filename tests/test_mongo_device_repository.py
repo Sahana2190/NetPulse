@@ -86,6 +86,16 @@ def test_update_status_returns_domain_model_without_mongo_id(
     assert result.model_dump() == updated
 
 
+def test_delete_device(
+    repository: tuple[MongoDeviceRepository, MagicMock, MagicMock],
+) -> None:
+    mongo_repository, devices, _ = repository
+    devices.delete_one.return_value.deleted_count = 1
+
+    assert mongo_repository.delete_device("device-1") is True
+    devices.delete_one.assert_called_once_with({"device_id": "device-1"})
+
+
 def test_alert_methods_round_trip_models_without_mongo_id(
     repository: tuple[MongoDeviceRepository, MagicMock, MagicMock],
 ) -> None:

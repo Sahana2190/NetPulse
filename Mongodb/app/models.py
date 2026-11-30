@@ -27,6 +27,7 @@ class DeviceCreate(BaseModel):
     device_type: DeviceType
     ip_address: str
     status: DeviceStatus = "online"
+    location: str | None = None
 
     @field_validator("ip_address")
     @classmethod

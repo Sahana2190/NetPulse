@@ -12,6 +12,7 @@ from app.services.device_service import DeviceAlreadyExistsError
 class FakeResult:
     def __init__(self, matched_count: int) -> None:
         self.matched_count = matched_count
+        self.deleted_count = matched_count
 
 
 class FakeCollection:
@@ -55,6 +56,13 @@ class FakeCollection:
         for document in self.documents:
             if all(document.get(key) == value for key, value in query.items()):
                 document.update(update["$set"])
+                return FakeResult(1)
+        return FakeResult(0)
+
+    def delete_one(self, query: dict[str, object]) -> FakeResult:
+        for document in self.documents:
+            if all(document.get(key) == value for key, value in query.items()):
+                self.documents.remove(document)
                 return FakeResult(1)
         return FakeResult(0)
 
@@ -117,6 +125,14 @@ def test_update_status_returns_updated_device_and_missing_returns_none() -> None
 
     assert repository.update_status(device.device_id, "offline").status == "offline"
     assert repository.update_status("missing", "offline") is None
+
+
+def test_delete_device_returns_whether_device_existed() -> None:
+    repository = make_repository()
+    device = repository.add_device(make_device())
+
+    assert repository.delete_device(device.device_id) is True
+    assert repository.delete_device(device.device_id) is False
 
 
 def test_alert_operations_strip_mongo_id() -> None:
