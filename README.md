@@ -1,100 +1,51 @@
 # NetPulse
 
-NetPulse is a small modular-monolith API for registering network devices,
-tracking online/offline status, and recording an alert when a device transitions
-from online to offline.
+A small FastAPI modular monolith for managing devices and offline alerts. Device
+and alert data are held in memory and reset when the application restarts.
 
-Device and alert data are stored in memory. Data lasts across requests handled
-by the running application and resets when the process restarts.
-
-## Features
-
-- Register and list network devices.
-- Retrieve a device by its ID.
-- Update a device's online/offline status.
-- Record one alert for an online-to-offline transition.
-- List alerts and check API health.
-- Validate device type, status, and IPv4 addresses.
-- Explore the API through interactive Swagger documentation.
-
-## Technology stack
-
-- Python
-- FastAPI
-- Pydantic
-- Uvicorn
-- pytest
-
-## Project structure
-
-```text
-NetPulse/
-├── app/
-│   ├── __init__.py
-│   ├── events.py
-│   ├── main.py
-│   ├── models.py
-│   ├── repositories/
-│   │   ├── __init__.py
-│   │   └── device_repository.py
-│   ├── routes/
-│   │   ├── __init__.py
-│   │   └── devices.py
-│   └── services/
-│       ├── __init__.py
-│       └── device_service.py
-├── tests/
-│   └── test_device_service.py
-├── .gitignore
-├── README.md
-└── requirements.txt
-```
-
-## Installation
-
-From the project root, create a virtual environment and install the dependencies:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-## Activate the virtual environment on Linux
-
-Whenever you open a new terminal, activate the environment from the project root:
-
-```bash
-source .venv/bin/activate
-```
-
-To leave the environment, run `deactivate`.
-
-## Run the FastAPI application
-
-With the virtual environment active:
+Install dependencies with `python -m pip install -r requirements.txt`, then
+start the API from the project root:
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-The API is served at `http://127.0.0.1:8000`. Interactive Swagger
-documentation is available at `http://127.0.0.1:8000/docs`; the OpenAPI
-document is at `http://127.0.0.1:8000/openapi.json`.
+API documentation: http://127.0.0.1:8000/docs
 
-## Run pytest
+## Prepare MongoDB collections and indexes
 
-From the project root with the virtual environment active:
+MongoDB initialization is separate from the in-memory API startup. Configure
+the connection with environment variables or a local `.env` based on
+`.env.example`. For Mongo-backed requests, set `REPOSITORY_BACKEND=mongodb`
+and run the initializer before starting the API:
 
 ```bash
-python -m pytest -q
+python -m app.db.init_mongo
+REPOSITORY_BACKEND=mongodb uvicorn app.main:app --reload
 ```
 
-## Architecture
+Set `REPOSITORY_BACKEND=memory` (the default) to use the in-memory repository,
+which requires no MongoDB server. The Mongo backend initializes its indexes
+before serving and closes its client on application shutdown.
 
-- **Routes** define HTTP endpoints, validate requests with Pydantic models, and
-  translate service errors into HTTP responses.
-- **Service** enforces device business rules and detects status transitions.
-- **Repository** owns the in-memory device and alert storage.
-- **Events** creates offline alerts through the repository interface.
+With `REPOSITORY_BACKEND=mongodb` set in `.env`, the API can also be started
+without an inline environment assignment:
+
+```bash
+python -m app.db.init_mongo
+uvicorn app.main:app --reload
+```
+
+The initializer creates the configured collections and indexes. Verify them
+with `mongosh` (replace the database name if `MONGODB_DB_NAME` is customized):
+
+```javascript
+use netpulse
+show collections
+db.devices.getIndexes()
+db.alerts.getIndexes()
+```
+
+Confirm `devices_device_id_unique` has `unique: true` and keys `{ device_id: 1 }`.
+The alerts index is named `alerts_device_id_timestamp` and covers
+`{ device_id: 1, timestamp: -1 }`.

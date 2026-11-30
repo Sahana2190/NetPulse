@@ -2,19 +2,12 @@ from __future__ import annotations
 
 from app import events
 from app.models import AlertResponse, DeviceResponse, DeviceStatus
-from app.repositories.device_repository import InMemoryDeviceRepository
-
-
-class DeviceAlreadyExistsError(Exception):
-    pass
-
-
-class DeviceNotFoundError(Exception):
-    pass
+from app.repositories.protocol import DeviceRepository
+from app.services.errors import DeviceAlreadyExistsError, DeviceNotFoundError
 
 
 class DeviceService:
-    def __init__(self, repository: InMemoryDeviceRepository) -> None:
+    def __init__(self, repository: DeviceRepository) -> None:
         self._repository = repository
 
     def list(self) -> list[DeviceResponse]:

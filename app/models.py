@@ -14,6 +14,7 @@ class DeviceFields(BaseModel):
     device_type: DeviceType
     ip_address: str
     status: DeviceStatus = "online"
+    location: str | None = None
 
     @field_validator("ip_address")
     @classmethod
@@ -34,6 +35,7 @@ class DeviceCreate(DeviceFields):
                     "device_type": "router",
                     "ip_address": "192.0.2.10",
                     "status": "online",
+                    "location": "datacenter-a",
                 }
             ]
         }
