@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings, get_settings
 from app.db.collections import ensure_indexes
@@ -48,6 +49,13 @@ def create_app(
             client.close()
 
     application = FastAPI(title="NetPulse Device API", lifespan=lifespan)
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:5173"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     application.include_router(devices_router)
     application.include_router(system_router)
     return application
